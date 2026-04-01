@@ -2,15 +2,27 @@
 
 'use strict'
 
-const boxen   = require("boxen");
-const chalk   = require("chalk");
+const boxen    = require("boxen");
+const chalk    = require("chalk");
 const inquirer = require("inquirer");
-const clear   = require("clear");
-const open    = require("open");
+const clear    = require("clear");
+const open     = require("open");
+const https    = require("https");
 
 clear();
 
-// ─── Business card ───────────────────────────────────────────────────────────
+// ─── Analytics (fire-and-forget, never blocks) ────────────────────────────────
+
+const TRACKER = process.env.TRACKER_URL || "https://npx-zakir-tracker.zakirjiwani.workers.dev";
+
+function track(action) {
+  try {
+    https.get(`${TRACKER}/track?action=${encodeURIComponent(action)}`)
+      .on("error", () => {}); // silently swallow errors
+  } catch (_) {}
+}
+
+// ─── Business card ────────────────────────────────────────────────────────────
 
 const card = boxen(
   [
@@ -32,7 +44,10 @@ const card = boxen(
 
 console.log(card);
 
-// ─── Email flow ──────────────────────────────────────────────────────────────
+// Track card load immediately
+track("load");
+
+// ─── Email flow ───────────────────────────────────────────────────────────────
 
 async function emailFlow() {
   console.log();
@@ -49,12 +64,12 @@ async function emailFlow() {
     name: "reason",
     message: "What's this about?",
     choices: [
-      { name: "🤝  Collaboration opportunity",    value: "Collaboration"    },
+      { name: "🤝  Collaboration opportunity",    value: "Collaboration"   },
       { name: "💼  Job / internship opportunity", value: "Job Opportunity"  },
-      { name: "🚀  Project idea",                 value: "Project Idea"     },
-      { name: "🏢  The Foundry PHL",              value: "The Foundry PHL"  },
-      { name: "💬  Just saying hi",               value: "Hi"               },
-      { name: "✏️   Something else",               value: "Hello"            },
+      { name: "🚀  Project idea",                 value: "Project Idea"    },
+      { name: "🏢  The Foundry PHL",              value: "The Foundry PHL" },
+      { name: "💬  Just saying hi",               value: "Hi"              },
+      { name: "✏️   Something else",               value: "Hello"           },
     ]
   }]);
 
@@ -66,14 +81,11 @@ async function emailFlow() {
   }]);
 
   const subject = encodeURIComponent(`[${reason}] from ${name}`);
-  const body    = encodeURIComponent(
-    `Hi Zakir,\n\n${message}\n\nBest,\n${name}`
-  );
+  const body    = encodeURIComponent(`Hi Zakir,\n\n${message}\n\nBest,\n${name}`);
 
   await open(`mailto:zj77@drexel.edu?subject=${subject}&body=${body}`);
   console.log(
-    "\n" +
-    chalk.green("✓") +
+    "\n" + chalk.green("✓") +
     "  Your email client is open — everything's filled in, just hit send!\n"
   );
 }
@@ -86,32 +98,16 @@ async function main() {
     name: "action",
     message: "What would you like to do?",
     choices: [
-      {
-        name: `📅  Schedule a ${chalk.cyan.bold("30-min meeting")}`,
-        value: "meeting"
-      },
-      {
-        name: `✉️   Send me an ${chalk.yellow.bold("email")}`,
-        value: "email"
-      },
-      {
-        name: `💼  Connect on ${chalk.blue.bold("LinkedIn")}`,
-        value: "linkedin"
-      },
-      {
-        name: `🐦  Follow on ${chalk.bold("X / Twitter")}`,
-        value: "x"
-      },
-      {
-        name: `🌐  Visit ${chalk.yellow.bold("The Foundry PHL")}`,
-        value: "web"
-      },
-      {
-        name:  "👋  Just exit",
-        value: "exit"
-      }
+      { name: `📅  Schedule a ${chalk.cyan.bold("30-min meeting")}`, value: "meeting"  },
+      { name: `✉️   Send me an ${chalk.yellow.bold("email")}`,        value: "email"    },
+      { name: `💼  Connect on ${chalk.blue.bold("LinkedIn")}`,       value: "linkedin" },
+      { name: `🐦  Follow on ${chalk.bold("X / Twitter")}`,          value: "x"        },
+      { name: `🌐  Visit ${chalk.yellow.bold("The Foundry PHL")}`,   value: "web"      },
+      { name:  "👋  Just exit",                                       value: "exit"     },
     ]
   }]);
+
+  track(action); // log which action they took
 
   switch (action) {
     case "meeting":
