@@ -1,0 +1,26 @@
+{
+  "name": "zakirjiwani",
+  "version": "1.0.0",
+  "description": "Zakir Jiwani's interactive terminal business card",
+  "main": "card.js",
+  "bin": {
+    "zakirjiwani": "./card.js"
+  },
+  "scripts": {
+    "start": "node card.js"
+  },
+  "dependencies": {
+    "boxen": "5.1.2",
+    "chalk": "4.1.2",
+    "clear": "0.1.0",
+    "inquirer": "8.2.4",
+    "open": "8.4.2"
+  },
+  "keywords": ["card", "npx", "business card", "zakir", "jiwani", "terminal"],
+  "author": "Zakir Jiwani <zj77@drexel.edu>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JiwaniZakir/npx-card.git"
+  }
+}
