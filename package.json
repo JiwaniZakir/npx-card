@@ -1,9 +1,10 @@
 {
   "name": "zakirjiwani",
   "version": "1.0.0",
-  "description": "Zakir Jiwani's interactive terminal business card",
+  "description": "Zakir Jiwani \u2014 interactive terminal business card",
   "main": "card.js",
   "bin": {
+    "zakir": "./card.js",
     "zakirjiwani": "./card.js"
   },
   "scripts": {
@@ -16,7 +17,14 @@
     "inquirer": "8.2.4",
     "open": "8.4.2"
   },
-  "keywords": ["card", "npx", "business card", "zakir", "jiwani", "terminal"],
+  "keywords": [
+    "card",
+    "npx",
+    "business card",
+    "zakir",
+    "jiwani",
+    "terminal"
+  ],
   "author": "Zakir Jiwani <zj77@drexel.edu>",
   "license": "MIT",
   "repository": {
